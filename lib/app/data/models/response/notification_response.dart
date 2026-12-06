@@ -25,6 +25,11 @@ class AppNotification {
   bool get isRead => raw['is_read'] == true;
   set isRead(bool v) => raw['is_read'] = v;
 
+  /// A relevant photo to show alongside this notification — the requester's
+  /// photo for a blood request, the provider's photo for a home-service
+  /// update, etc. Empty means show the generic bell icon instead.
+  String get imageUrl => _str(raw['image_url']);
+
   DateTime? get createdAt {
     final c = _str(raw['created_at']);
     return c.isEmpty ? null : DateTime.tryParse(c)?.toLocal();

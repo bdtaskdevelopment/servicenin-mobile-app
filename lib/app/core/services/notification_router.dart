@@ -16,11 +16,16 @@ import '../../modules/healthcare/bindings/healthcare_binding.dart';
 import '../../modules/healthcare/controllers/appointments_controller.dart';
 import '../../modules/home_service/bindings/home_service_binding.dart';
 import '../../modules/home_service/controllers/home_service_controller.dart';
+import '../../modules/jobs/bindings/jobs_binding.dart';
+import '../../modules/jobs/controllers/jobs_controller.dart';
+import '../../modules/matchmaking/bindings/matchmaking_binding.dart';
+import '../../modules/matchmaking/controllers/matchmaking_controller.dart';
 import '../../modules/nagarik/bindings/nagarik_binding.dart';
 import '../../modules/nagarik/controllers/nagarik_controller.dart';
 import '../../modules/physio/bindings/physio_binding.dart';
 import '../../modules/physio/controllers/physio_controller.dart';
 import '../../routes/app_pages.dart';
+import '../utils/service_nav.dart';
 
 /// The single place that turns a notification — from ANY source (a tapped
 /// FCM push, the foreground WebSocket feed, or a row on the notifications
@@ -76,6 +81,60 @@ class NotificationRouter {
         referenceType: (data['reference_type'] ?? '').toString(),
         referenceId: (data['reference_id'] ?? '').toString(),
       );
+
+  /// Route a tap on a "My Orders" row (see HomeOrder) to the SAME specific
+  /// detail page a push notification about that exact item would open —
+  /// not the module's generic landing page. Orders carry their own
+  /// (module, type) pair rather than a single reference_type string, and
+  /// the same raw `type` (e.g. "booking", "request", "interest") means a
+  /// different thing in different modules, so it's remapped per-module
+  /// before going through the same [handle] every other entry point uses.
+  /// Falls back to the module's landing page when there's no per-item
+  /// detail page yet (e.g. "you registered as a blood donor" isn't a
+  /// trackable request) — the exact behavior every order tap had before.
+  void handleOrder({
+    required String module,
+    required String type,
+    required String refId,
+  }) {
+    final referenceType = _orderReferenceType(module, type);
+    if (referenceType == null || refId.isEmpty) {
+      ServiceNav.openByKey(module);
+      return;
+    }
+    handle(type: type, referenceType: referenceType, referenceId: refId);
+  }
+
+  /// See internal/services/citizen_profile_service.go's RecentActivity —
+  /// the exact (module, type) pairs the "My Orders" API can send.
+  String? _orderReferenceType(String module, String type) {
+    switch (module) {
+      case 'healthcare':
+        return type == 'appointment' ? 'appointment' : null;
+      case 'ambulance':
+        return type == 'booking' ? 'ambulance_booking' : null;
+      case 'blood':
+        // "request" → a trackable blood request; "donor_registration" has
+        // no detail page of its own, so it's left unmapped on purpose.
+        return type == 'request' ? 'blood_request' : null;
+      case 'services':
+        return type == 'booking' ? 'booking' : null;
+      case 'physio':
+        return type == 'appointment' ? 'physio_appointment' : null;
+      case 'nagarik':
+        return type == 'grievance' ? 'grievance' : null;
+      case 'funeral':
+        return type == 'request' ? 'funeral_request' : null;
+      case 'education':
+        return type == 'interest' ? 'education_interest' : null;
+      case 'jobs':
+        return type == 'application' ? 'job_application' : null;
+      case 'matchmaking':
+        return type == 'interest' ? 'match_interest' : null;
+      default:
+        return null;
+    }
+  }
 
   /// Deliver a deep-link that was queued while the app couldn't navigate.
   /// Called after login and once the authenticated home screen is ready.
@@ -219,6 +278,29 @@ class NotificationRouter {
               EducationBinding().dependencies();
             }
             Get.find<EducationController>().fetchMyInterests();
+          },
+        );
+      case 'job_application':
+        return _Target(
+          Routes.JOBS_APPLICATIONS,
+          load: (_) {
+            if (!Get.isRegistered<JobsController>()) {
+              JobsBinding().dependencies();
+            }
+            Get.find<JobsController>().fetchMyApplications();
+          },
+        );
+      case 'match_interest':
+        return _Target(
+          Routes.MATCHMAKING_INTERESTS,
+          load: (_) {
+            if (!Get.isRegistered<MatchmakingController>()) {
+              MatchmakingBinding().dependencies();
+            }
+            final c = Get.find<MatchmakingController>();
+            c.fetchReceived();
+            c.fetchSent();
+            c.fetchMatches();
           },
         );
       default:

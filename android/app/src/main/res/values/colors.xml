@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand orange (AppColors.brandOrange) — used as the notification
+         accent color for both the Firebase-auto-rendered (background) and
+         flutter_local_notifications (foreground) paths, so a push looks
+         the same regardless of which one rendered it. -->
+    <color name="notification_color">#F15A24</color>
+</resources>

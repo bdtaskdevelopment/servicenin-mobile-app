@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/helpers/app_helper.dart';
 import '../../../core/helpers/snack_helper.dart';
 import '../../../data/services/settings.service.dart';
+import '../../auth/widgets/terms_notice.dart' show termsUrl, privacyUrl;
 
 const _indigo = Color(0xFF4F46E5);
 const _green = Color(0xFF16A34A);
@@ -128,10 +130,85 @@ class HelpSupportView extends StatelessWidget {
                       label: 'Support hours'.tr,
                       value: s.contactHours,
                     ),
+                  const SizedBox(height: 10),
+                  _LinkRow(
+                    icon: Icons.description_outlined,
+                    label: 'Terms of service'.tr,
+                    onTap: () => Helpers.launchWebsite(termsUrl),
+                  ),
+                  _LinkRow(
+                    icon: Icons.privacy_tip_outlined,
+                    label: 'Privacy policy'.tr,
+                    onTap: () => Helpers.launchWebsite(privacyUrl),
+                  ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Single-line legal link (Terms of service / Privacy policy) — same card
+/// styling as [_ContactRow], but for a plain tappable row with no separate
+/// label/value pair. Uses the same termsUrl/privacyUrl every other screen
+/// in the app points at (see terms_notice.dart) so there's one source of
+/// truth for these links.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF0FB),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 19, color: _indigo),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(label,
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F172A))),
+              ),
+              const Icon(Icons.chevron_right_rounded,
+                  size: 20, color: Color(0xFF94A3B8)),
+            ],
+          ),
         ),
       ),
     );

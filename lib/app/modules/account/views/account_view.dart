@@ -90,11 +90,45 @@ class AccountView extends GetView<AccountController> {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              _LegalLinks(con: con),
               const SizedBox(height: 24),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+// ── Terms / Privacy, right under Log out ────────────────────────────
+class _LegalLinks extends StatelessWidget {
+  const _LegalLinks({required this.con});
+  final AccountController con;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontSize: 12.5,
+      fontWeight: FontWeight.w700,
+      color: Color(0xFF64748B),
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        GestureDetector(
+          onTap: con.openTerms,
+          child: Text('Terms of service'.tr, style: style),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: Text('·', style: TextStyle(color: Color(0xFFCBD5E1))),
+        ),
+        GestureDetector(
+          onTap: con.openPrivacy,
+          child: Text('Privacy policy'.tr, style: style),
+        ),
+      ],
     );
   }
 }
