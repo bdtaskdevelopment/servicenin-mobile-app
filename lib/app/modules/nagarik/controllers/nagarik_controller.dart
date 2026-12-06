@@ -107,7 +107,13 @@ class NagarikController extends GetxController with LiveRefreshMixin {
   // A grievance status change writes a notification (type `ticket`,
   // reference_type `grievance`) on `user:<id>`. When it's for the grievance
   // currently open, silently re-pull it so the status page updates itself
-  // instead of the user having to pull-to-refresh.
+  // instead of the user having to pull-to-refresh. With no grievance open
+  // (sitting on the "My reported issues" list instead), liveRefreshId is
+  // '' — per the mixin's contract that means "refresh on ANY notification
+  // of this type" — so the list itself is silently re-pulled instead,
+  // otherwise its status chips would stay stale until a manual
+  // pull-to-refresh even though the push notification banner already
+  // told the user the status changed.
   @override
   Set<String> get liveRefreshTypes => {'grievance'};
   @override
@@ -115,7 +121,10 @@ class NagarikController extends GetxController with LiveRefreshMixin {
   @override
   Future<void> onLiveRefresh() async {
     final id = selectedGrievance?.id ?? '';
-    if (id.isEmpty) return;
+    if (id.isEmpty) {
+      await fetchGrievances(silent: true);
+      return;
+    }
     try {
       selectedGrievance = await _repo.fetchGrievance(id);
       update();
@@ -364,16 +373,24 @@ class NagarikController extends GetxController with LiveRefreshMixin {
     }
   }
 
-  Future<void> fetchGrievances() async {
-    loadingGrievances = true;
-    update();
+  /// [silent] skips the loading spinner and the error snackbar — used by
+  /// the live-refresh listener so a background re-pull never flashes UI
+  /// while the user is just browsing the list.
+  Future<void> fetchGrievances({bool silent = false}) async {
+    if (!silent) {
+      loadingGrievances = true;
+      update();
+    }
     try {
       grievances = await _repo.fetchMyGrievances();
+      if (silent) update();
     } catch (e) {
-      SnackHelper.error(e.toString().replaceFirst('Exception: ', ''));
+      if (!silent) SnackHelper.error(e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      loadingGrievances = false;
-      update();
+      if (!silent) {
+        loadingGrievances = false;
+        update();
+      }
     }
   }
 

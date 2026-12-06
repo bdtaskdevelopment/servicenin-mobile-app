@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,9 +29,23 @@ void showNotificationBanner(
     borderRadius: 12,
     duration: const Duration(seconds: 4),
     isDismissible: true,
-    icon: const Icon(Icons.notifications_active_rounded,
-        color: Colors.white, size: 26),
-    shouldIconPulse: true,
+    icon: n.imageUrl.isEmpty
+        ? const Icon(Icons.notifications_active_rounded,
+            color: Colors.white, size: 26)
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: CachedNetworkImage(
+              imageUrl: n.imageUrl,
+              width: 36,
+              height: 36,
+              fit: BoxFit.cover,
+              errorWidget: (_, __, ___) => const Icon(
+                  Icons.notifications_active_rounded,
+                  color: Colors.white,
+                  size: 26),
+            ),
+          ),
+    shouldIconPulse: n.imageUrl.isEmpty,
     mainButton: TextButton(
       onPressed: () {
         if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();

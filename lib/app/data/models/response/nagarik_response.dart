@@ -187,7 +187,23 @@ class NagarikGrievance {
   int get ratingCount => _int(raw['rating_count']);
   String get reporterName => _fullName(raw['user']);
 
-  bool get isResolved => status == 'resolved' || status == 'closed';
+  /// The officer/authority activity feed — status changes with the note and
+  /// any proof photos attached at that step. Oldest first, matching the
+  /// backend's `updates[]` (see GET /nagarik/grievances/:id).
+  List<NagarikGrievanceUpdate> get updates {
+    final list = raw['updates'];
+    if (list is! List) return [];
+    return list
+        .whereType<Map>()
+        .map((m) => NagarikGrievanceUpdate(m.cast<String, dynamic>()))
+        .toList();
+  }
+
+  bool get isResolved =>
+      status == 'resolved' ||
+      status == 'verified' ||
+      status == 'closed' ||
+      status == 'rejected';
 
   // ── Citizen verification flags ──────────────────────────────────────
   /// Whether the authority has marked this grievance resolved.
@@ -242,6 +258,40 @@ class NagarikGrievance {
         .whereType<Map>()
         .map((e) => NagarikGrievance(e.cast<String, dynamic>()))
         .toList();
+  }
+}
+
+/// One entry in a grievance's activity feed — a status change the officer
+/// or system posted, with their note and any proof photos from that step.
+class NagarikGrievanceUpdate {
+  NagarikGrievanceUpdate(this.raw);
+  final Map<String, dynamic> raw;
+
+  String get status => _str(raw['status']);
+  String get statusLabel => _str(raw['status_label']);
+  String get message => _str(raw['message']);
+  String get by => _str(raw['by']);
+
+  String get atLabel {
+    final a = _str(raw['at']);
+    if (a.isEmpty) return '';
+    final dt = DateTime.tryParse(a)?.toLocal();
+    return dt == null ? a : DateFormat('d MMM, h:mm a').format(dt);
+  }
+
+  /// Already-absolute photo URLs (the backend resolves them against its own
+  /// host before sending), ready for Image.network().
+  List<String> get photoUrls {
+    final list = raw['attachments'];
+    if (list is! List) return [];
+    final out = <String>[];
+    for (final a in list) {
+      if (a is Map && _str(a['type']) == 'photo') {
+        final url = _str(a['url']);
+        if (url.isNotEmpty) out.add(url);
+      }
+    }
+    return out;
   }
 }
 

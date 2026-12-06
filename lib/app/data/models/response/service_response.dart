@@ -158,6 +158,7 @@ class SubService {
     this.discountPrice,
     this.variants = const [],
     this.iconUrl = '',
+    this.importantNotes = '',
   });
 
   final String id;
@@ -170,6 +171,11 @@ class SubService {
   /// Admin markdown on [price], null when none applies.
   final int? discountPrice;
   final int durationMin;
+
+  /// Admin-authored rich HTML (Quill) shown as a notice BEFORE the citizen
+  /// adds this sub-service to the cart or picks a variant — e.g. extra
+  /// charges that may apply. Empty when the admin hasn't set one.
+  final String importantNotes;
 
   int get effective => effectivePrice(price, discountPrice);
 
@@ -201,6 +207,7 @@ class SubService {
       durationMin: _int(j['duration_min']),
       variants: SubServiceVariant.listFromJson(j['variants']),
       iconUrl: _str(j['icon_url']),
+      importantNotes: _str(j['important_notes']),
     );
   }
 

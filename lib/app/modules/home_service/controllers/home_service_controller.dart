@@ -20,6 +20,7 @@ import '../../../data/services/geo_search.service.dart';
 import '../../../data/services/settings.service.dart';
 import '../../../data/services/storage.service.dart';
 import '../../../routes/app_pages.dart';
+import '../views/widgets/important_notes_dialog.dart';
 import '../views/widgets/payment_choice_sheet.dart';
 
 /// Icon for a service category, chosen from its (English) name.
@@ -143,6 +144,7 @@ class HsServiceItem {
     this.variants = const [],
     this.variantId,
     this.imageUrl = '',
+    this.importantNotes = '',
   });
 
   final String id;
@@ -174,6 +176,10 @@ class HsServiceItem {
   /// sub-service id; this is what tells the cart/booking-submission code a
   /// specific [SubServiceVariant] was picked.
   final String? variantId;
+
+  /// Admin-authored rich HTML shown as a notice before this item is added to
+  /// the cart — see [SubService.importantNotes]. Empty means no notice.
+  final String importantNotes;
 
   bool get hasVariants => variants.isNotEmpty;
 
@@ -211,6 +217,7 @@ class HsServiceItem {
         category: categoryName,
         variants: s.variants,
         imageUrl: s.iconUrl,
+        importantNotes: s.importantNotes,
       );
 }
 
@@ -649,6 +656,7 @@ class HomeServiceController extends GetxController with LiveRefreshMixin {
       icon: s.icon,
       imageUrl: s.imageUrl,
       variantId: variant.id,
+      importantNotes: s.importantNotes,
     );
   }
 
@@ -950,6 +958,13 @@ class HomeServiceController extends GetxController with LiveRefreshMixin {
 
   Future<void> reviewBooking() async {
     if (totalItems == 0) return;
+    // One last check before the address/schedule/payment screen — e.g. extra
+    // charges the admin flagged on an item in this cart.
+    final noted =
+        cartItems.where((s) => s.importantNotes.isNotEmpty).toList();
+    if (noted.isNotEmpty) {
+      await showImportantNotesDialog(noted);
+    }
     // Starting a fresh booking — drop any previous booking so summary/amount
     // getters reflect the current cart, not a completed one.
     lastBooking = null;

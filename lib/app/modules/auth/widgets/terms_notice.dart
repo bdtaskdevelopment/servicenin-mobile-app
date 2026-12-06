@@ -27,39 +27,48 @@ class TermsNotice extends StatelessWidget {
     final sp = tail.indexOf(' ');
     final hug = sp > 0 ? tail.substring(0, sp) : '';
     final tailRest = sp > 0 ? tail.substring(sp) : tail;
-    const linkStyle =
-        TextStyle(color: AppColors.brandOrange, fontWeight: FontWeight.w600);
+    const linkStyle = TextStyle(
+      fontSize: 11,
+      color: AppColors.brandOrange,
+      fontWeight: FontWeight.w600,
+    );
 
+    // Cap the line width so it reads as a short, centered notice instead of
+    // stretching edge-to-edge on wide/tablet screens, while still shrinking
+    // and wrapping naturally on narrow phones (no fixed width is set).
     return Center(
-      child: Text.rich(
-        TextSpan(
-          text: 'By continuing you agree to the '.tr,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-          children: [
-            TextSpan(
-              text: 'Terms'.tr,
-              style: linkStyle,
-              recognizer: TapGestureRecognizer()
-                ..onTap = () => Helpers.launchWebsite(termsUrl),
-            ),
-            TextSpan(text: ' and '.tr),
-            TextSpan(
-              text: 'Privacy Policy'.tr,
-              style: linkStyle,
-              recognizer: TapGestureRecognizer()
-                ..onTap = () => Helpers.launchWebsite(privacyUrl),
-            ),
-            if (hug.isNotEmpty)
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: Text.rich(
+          TextSpan(
+            text: 'By continuing you agree to the '.tr,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+            children: [
               TextSpan(
-                text: hug,
+                text: 'Terms'.tr,
+                style: linkStyle,
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () => Helpers.launchWebsite(termsUrl),
+              ),
+              TextSpan(text: ' and '.tr),
+              TextSpan(
+                text: 'Privacy Policy'.tr,
                 style: linkStyle,
                 recognizer: TapGestureRecognizer()
                   ..onTap = () => Helpers.launchWebsite(privacyUrl),
               ),
-            TextSpan(text: tailRest),
-          ],
+              if (hug.isNotEmpty)
+                TextSpan(
+                  text: hug,
+                  style: linkStyle,
+                  recognizer: TapGestureRecognizer()
+                    ..onTap = () => Helpers.launchWebsite(privacyUrl),
+                ),
+              TextSpan(text: tailRest),
+            ],
+          ),
+          textAlign: TextAlign.center,
         ),
-        textAlign: TextAlign.center,
       ),
     );
   }
