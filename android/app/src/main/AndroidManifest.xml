@@ -14,6 +14,13 @@
          isn't a feature of this app at all. -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <!-- Play Store policy: a bundled SSLCommerz dependency (card-scan) ships an
+         activity locked to portrait, which makes the Android build tools infer
+         a REQUIRED android.hardware.screen.portrait feature for the whole app —
+         blocking install on tablets, desktops/Chromebooks, foldables and
+         Android XR devices that can't guarantee portrait-only. Override it as
+         optional; nothing in this app actually needs portrait-only. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false"/>
     <application
         android:label="ServiceNin"
         android:name="${applicationName}"
