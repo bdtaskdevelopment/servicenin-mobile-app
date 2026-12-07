@@ -31,6 +31,20 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${mapsApiKey}" />
+        <!-- Default small icon + tint FCM uses when it auto-renders a push
+             while the app is backgrounded/terminated (no app code involved
+             in that path) — same monochrome icon the local-notifications
+             channel below uses for the foreground case, so the status bar
+             icon is consistent either way. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_color" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="sn_default_channel" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

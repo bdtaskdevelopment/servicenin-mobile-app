@@ -211,6 +211,7 @@ const Map<String, String> groupDBn = {
   'No report selected': 'কোনো রিপোর্ট নির্বাচিত নয়',
   'Report status': 'রিপোর্টের অবস্থা',
   'Progress': 'অগ্রগতি',
+  'Officer updates': 'কর্মকর্তার আপডেট',
   'Submitted to Nagarik Sheba': 'নাগরিক সেবায় জমা দেওয়া হয়েছে',
   'Acknowledged & in progress': 'আপনার ইস্যুটি আমরা পর্যবেক্ষণ করছি',
   'Resolved & verified': 'আপনার ইস্যুটি সমাধান হয়েছে',

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import 'package:animate_do/animate_do.dart';
 
-import '../../../core/utils/service_nav.dart';
+import '../../../core/services/notification_router.dart';
 import '../../../core/values/app_colors.dart';
 import '../../../data/models/response/home_response.dart';
 import '../../../global_widget/service_app_bar.dart';
@@ -155,7 +155,11 @@ class _OrderCard extends StatelessWidget {
         .where((s) => s.isNotEmpty)
         .join(' · ');
     return GestureDetector(
-      onTap: () => ServiceNav.openByKey(order.module),
+      onTap: () => NotificationRouter.instance.handleOrder(
+        module: order.module,
+        type: order.type,
+        refId: order.refId,
+      ),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(

@@ -85,6 +85,11 @@ const Map<String, String> extraBn = {
   // ── Home service: variant picker page ───────────────────────
   'From': 'শুরু',
   'Choose an option': 'একটি অপশন বাছাই করুন',
+  // ── Home service: "Important Notes" gate before booking review ──
+  'Important Notes': 'গুরুত্বপূর্ণ নোট',
+  'Note for': 'নোট —',
+  'I Understand': 'বুঝেছি',
+  'Please review before you continue': 'এগিয়ে যাওয়ার আগে পড়ে নিন',
   // ── Home service: add-a-service sheet (edit order) — variant pick ──
   'selected': 'নির্বাচিত',
 

@@ -77,6 +77,7 @@ dependencies:
   # and delivered as HTML) instead of showing the raw <p>/<strong> tags.
   # See lib/app/global_widget/rich_html_text.dart.
   flutter_widget_from_html_core: ">=0.15.0 <0.16.0"
+  flutter_local_notifications: ^22.3.3
 
 dev_dependencies:
   flutter_test:
